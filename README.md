@@ -560,4 +560,5 @@ Unusual orders, suspicious accounts and coupon abuse are flagged for Admin to re
 - API (admin only): `GET /api/admin/fraud/flags|summary|settings|users/:id`, `PATCH /api/admin/fraud/flags/:id`, `POST /api/admin/fraud/flags/:id/block`, `POST /api/admin/fraud/users/:id/unblock`, `POST /api/admin/fraud/scan`, `PUT /api/admin/fraud/settings`. Test: `npm run test:fraud` in `backend` and `frontend`.
 - Rules are heuristics and will sometimes flag honest customers (for example a large family ordering for a party, or flatmates sharing an address): that is why a person reviews each one.
 #   A p n a K a r t  
+ #   A p n a K a r t  
  
