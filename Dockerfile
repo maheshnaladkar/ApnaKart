@@ -2,7 +2,7 @@
 # docker build -t apnakart . && docker run -p 5000:5000 --env-file backend/.env apnakart
 
 # ---- 1. build the frontend (React + Vite)
-FROM node:20-alpine AS web
+FROM node:26-alpine AS web
 WORKDIR /app/frontend
 COPY frontend/package*.json ./
 RUN npm ci
@@ -11,7 +11,7 @@ COPY frontend/ ./
 RUN npm run build
 
 # ---- 2. API + built web app
-FROM node:20-alpine
+FROM node:26-alpine
 ENV NODE_ENV=production
 WORKDIR /app/backend
 COPY backend/package*.json ./
