@@ -46,7 +46,7 @@
     "exceljs": "^4.4.0",
     "express": "^4.19.2",
     "jsonwebtoken": "^9.0.2",
-    "mongoose": "^8.5.1",
+    "mongoose": "^9.13.2",
     "multer": "^1.4.5-lts.1",
     "nodemailer": "^6.9.14"
   },
