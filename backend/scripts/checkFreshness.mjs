@@ -1,0 +1,31 @@
+// Checks for expiry dates and freshness (no database, no internet): npm run test:freshness
+import { todayIST, isValidDay, daysBetween, freshnessOf, isExpired, notExpired, parseExpiry, normalizeDay, alertKey, NEAR_DAYS } from "../src/utils/freshness.js";
+import { withDeal } from "../src/utils/deals.js";
+let failed = 0;
+const eq = (name, got, want) => { const ok = JSON.stringify(got) === JSON.stringify(want); if (!ok) failed++; console.log(ok ? "PASS" : "FAIL", name, ok ? "" : `got ${JSON.stringify(got)} want ${JSON.stringify(want)}`); };
+const now = new Date("2026-11-30T20:00:00Z"); // 01:30 IST on 1 Dec 2026
+eq("today is the India day", todayIST(now), "2026-12-01");
+eq("valid dates", [isValidDay("2026-02-28"), isValidDay("2026-02-31"), isValidDay("2026-2-3"), isValidDay("abc"), isValidDay(null)], [true, false, false, false, false]);
+eq("days between", [daysBetween("2026-12-01", now), daysBetween("2026-12-04", now), daysBetween("2026-11-29", now)], [0, 3, -2]);
+eq("no date", freshnessOf(null, now).state, "none");
+eq("garbage date is no date", freshnessOf("soon", now).state, "none");
+eq("expires today = nearing, last day", freshnessOf("2026-12-01", now), { state: "nearing", date: "2026-12-01", daysLeft: 0 });
+eq("3 days left = nearing", freshnessOf("2026-12-04", now).state, "nearing");
+eq("4 days left = fresh", freshnessOf("2026-12-05", now).state, "fresh");
+eq("yesterday = expired", freshnessOf("2026-11-30", now), { state: "expired", date: "2026-11-30", daysLeft: -1 });
+eq("near threshold is 3", NEAR_DAYS, 3);
+eq("expired only the day after", [isExpired("2026-12-01", now), isExpired("2026-11-30", now)], [false, true]);
+eq("filter is today-or-later", notExpired(now), { $not: { $lt: "2026-12-01" } });
+eq("blank = no expiry", parseExpiry("", null, now), { value: null });
+eq("future ok", parseExpiry("2026-12-20", null, now), { value: "2026-12-20" });
+eq("past refused", parseExpiry("2026-11-20", null, now).error, "Expiry date is already past");
+eq("unchanged past date allowed when editing", parseExpiry("2026-11-20", "2026-11-20", now), { value: "2026-11-20" });
+eq("bad format refused", !!parseExpiry("20/12/2026", null, now).error, true);
+eq("too far ahead refused", !!parseExpiry("2040-01-01", null, now).error, true);
+eq("spreadsheet formats", [normalizeDay("31/12/2026"), normalizeDay("5-1-2027"), normalizeDay("2026-12-31T00:00:00.000Z"), normalizeDay("31/02/2026"), normalizeDay("")], ["2026-12-31", "2027-01-05", "2026-12-31", null, null]);
+eq("alert key changes with the date", alertKey("near", "2026-12-02") !== alertKey("near", "2026-12-09"), true);
+const dto = withDeal({ _id: "x", price: 10, expiryDate: "2026-12-03", expiryAlert: "near:2026-12-03" }, now);
+eq("product shows freshness", [dto.freshness.state, dto.freshness.daysLeft, dto.expiryDate], ["nearing", 2, "2026-12-03"]);
+eq("alert bookkeeping is not leaked", dto.expiryAlert, undefined);
+eq("product without date", withDeal({ _id: "y", price: 10 }, now).freshness.state, "none");
+if (failed) { console.log(failed + " check(s) failed"); process.exit(1); } console.log("All freshness checks passed");

@@ -1,0 +1,26 @@
+{
+  "name": "apnakart-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Android and iOS app shells for ApnaKart (Capacitor). The app is the same website, packaged for the stores.",
+  "scripts": {
+    "web": "npm run build --prefix ../frontend",
+    "sync": "npm run web && npx cap sync",
+    "add:android": "npx cap add android && node scripts/patch-android.mjs",
+    "add:ios": "npx cap add ios && node scripts/patch-ios.mjs",
+    "open:android": "npx cap open android",
+    "open:ios": "npx cap open ios",
+    "assets": "npx @capacitor/assets generate --iconBackgroundColor #188b4c --splashBackgroundColor #f5f8f4"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/ios": "^6.1.2",
+    "@capacitor/splash-screen": "^6.0.2",
+    "@capacitor/status-bar": "^6.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/assets": "^3.0.5"
+  }
+}

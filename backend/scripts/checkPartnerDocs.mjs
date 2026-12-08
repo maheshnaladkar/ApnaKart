@@ -1,0 +1,44 @@
+// Quick checks for the delivery-partner document rules (no database needed): npm run test:partner
+import {verification,isVerifiedPartner,docState,sniffMime,presentDocs,verificationBrief} from "../src/utils/partnerDocs.js";
+let failed=0;
+const eq=(name,got,want)=>{const ok=JSON.stringify(got)===JSON.stringify(want);if(!ok)failed++;console.log(ok?"PASS":"FAIL",name,ok?"":`got ${JSON.stringify(got)} want ${JSON.stringify(want)}`);};
+const NOW=new Date("2026-06-15T10:00:00");
+const doc=(kind,status="approved",extra={})=>({kind,file:kind+".jpg",mime:"image/jpeg",status,...extra});
+const ALL=["id_proof","driving_license","vehicle_rc","selfie"];
+const partner=(docs,o={})=>({role:"delivery",isApproved:true,isActive:true,partner:{docs},...o});
+const full=(status="approved")=>ALL.map(k=>doc(k,status,k==="driving_license"?{expiresOn:new Date("2030-01-01")}:{}));
+
+eq("no documents: incomplete",verification(partner([]),NOW).status,"incomplete");
+eq("no documents: cannot take deliveries",isVerifiedPartner(partner([]),NOW),false);
+eq("3 of 4 uploaded: incomplete",verification(partner(full().slice(0,3)),NOW).status,"incomplete");
+eq("all uploaded, waiting: pending",verification(partner(full("pending")),NOW).status,"pending");
+eq("pending partner is blocked even if isApproved was set",isVerifiedPartner(partner(full("pending")),NOW),false);
+eq("all approved: approved",verification(partner(full()),NOW).status,"approved");
+eq("all approved + account approved: verified",isVerifiedPartner(partner(full()),NOW),true);
+eq("all docs approved but account not approved: blocked",isVerifiedPartner(partner(full(),{isApproved:false}),NOW),false);
+eq("disabled account: blocked",isVerifiedPartner(partner(full(),{isActive:false}),NOW),false);
+eq("customer is never a verified partner",isVerifiedPartner({...partner(full()),role:"customer"},NOW),false);
+const oneRej=full(); oneRej[2]=doc("vehicle_rc","rejected",{note:"blurry"});
+eq("one rejected: rejected + blocked",[verification(partner(oneRej),NOW).status,isVerifiedPartner(partner(oneRej),NOW)],["rejected",false]);
+eq("progress counts approved only",verification(partner(oneRej),NOW).approved,3);
+const exp=full(); exp[1]=doc("driving_license","approved",{expiresOn:new Date("2026-06-14")});
+eq("expired licence: expired + blocked",[verification(partner(exp),NOW).status,isVerifiedPartner(partner(exp),NOW)],["expired",false]);
+const today=full(); today[1]=doc("driving_license","approved",{expiresOn:new Date("2026-06-15T00:00:00")});
+eq("licence valid through its expiry day",isVerifiedPartner(partner(today),NOW),true);
+eq("docState missing",docState(undefined,NOW),"missing");
+eq("docState entry without a file is missing",docState({kind:"selfie",file:""},NOW),"missing");
+eq("rejected beats missing",verification(partner([doc("selfie","rejected")]),NOW).status,"rejected");
+eq("brief only for delivery role",verificationBrief({role:"customer"}),undefined);
+eq("brief for partner",verificationBrief(partner(full()),NOW),{status:"approved",approved:4,total:4,verified:true});
+const shown=presentDocs(partner([{...doc("selfie","rejected",{note:"face not visible"}),file:"secret-name.jpg"}]),NOW);
+eq("stored file name never leaves the server",JSON.stringify(shown).includes("secret-name"),false);
+eq("rejection note is shown to the partner",shown.documents.find(d=>d.type==="selfie").note,"face not visible");
+// real file type, not the name or the browser's claim
+const pad=b=>Buffer.concat([Buffer.from(b),Buffer.alloc(16)]);
+eq("jpeg",sniffMime(pad([0xff,0xd8,0xff,0xe0])),"image/jpeg");
+eq("png",sniffMime(pad([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a])),"image/png");
+eq("pdf",sniffMime(pad(Buffer.from("%PDF-1.7"))),"application/pdf");
+eq("webp",sniffMime(Buffer.concat([Buffer.from("RIFF"),Buffer.alloc(4),Buffer.from("WEBP"),Buffer.alloc(8)])),"image/webp");
+eq("exe renamed to .jpg is refused",sniffMime(pad(Buffer.from("MZ\x90\x00"))),null);
+eq("html renamed to .pdf is refused",sniffMime(pad(Buffer.from("<html><script>"))),null);
+if(failed){console.log(failed+" check(s) failed");process.exit(1);} console.log("All partner document checks passed");

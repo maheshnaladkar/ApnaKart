@@ -1,0 +1,26 @@
+# Render.com blueprint: one web service (API + website). Create a free MongoDB Atlas cluster and paste its
+# connection string as MONGO_URI when Render asks. Uploaded files need a persistent disk (paid plan);
+# on the free plan they are lost at each deploy, so use object storage for production.
+services:
+  - type: web
+    name: apnakart
+    runtime: node
+    plan: starter
+    buildCommand: npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MONGO_URI
+        sync: false
+      - key: CLIENT_URL
+        sync: false
+    disk:
+      name: uploads
+      mountPath: /opt/render/project/src/backend/uploads
+      sizeGB: 1

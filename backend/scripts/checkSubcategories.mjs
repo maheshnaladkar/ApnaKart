@@ -1,0 +1,17 @@
+import {DEFAULT_SUBCATEGORIES,cleanSubList,pickSub,MAX_SUBS} from "../src/utils/subcategories.js";
+let fails=0; const eq=(n,a,b)=>{ const ok=JSON.stringify(a)===JSON.stringify(b); console.log((ok?"PASS ":"FAIL ")+n+(ok?"":`  got ${JSON.stringify(a)} want ${JSON.stringify(b)}`)); if(!ok) fails++; };
+const clothing=DEFAULT_SUBCATEGORIES["Clothing & Fashion"];
+eq("clothing has the 12 shop types",clothing.length,12);
+eq("clothing starts with Men's Clothing",clothing[0],"Men's Clothing");
+eq("clothing ends with Fashion Accessories",clothing.at(-1),"Fashion Accessories");
+eq("every built-in category has filters",Object.values(DEFAULT_SUBCATEGORIES).every(l=>l.length>0),true);
+eq("clean trims, drops blanks and duplicates",cleanSubList(["  Silk  Sarees ","silk sarees","","Cotton"]).value,["Silk Sarees","Cotton"]);
+eq("clean rejects 40+ characters",!!cleanSubList(["x".repeat(41)]).error,true);
+eq("clean rejects too many",!!cleanSubList(Array.from({length:MAX_SUBS+1},(_,i)=>"s"+i)).error,true);
+eq("clean of garbage is empty",cleanSubList(null).value,[]);
+const map={"Clothing & Fashion":clothing};
+eq("pick fixes the spelling",pickSub(map,"clothing & fashion","saree shop").name,"Saree Shop");
+eq("pick allows none",pickSub(map,"Clothing & Fashion","").name,"");
+eq("pick rejects a sub from another category",!!pickSub(map,"Clothing & Fashion","Milk").error,true);
+eq("pick rejects a category with no list",!!pickSub(map,"Toys","Puzzles").error,true);
+if(fails){ console.log(fails+" failed"); process.exit(1); } console.log("All sub-category checks passed");

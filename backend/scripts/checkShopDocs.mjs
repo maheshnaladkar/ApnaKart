@@ -1,0 +1,26 @@
+// Quick checks for the vendor shop-document rules (no database needed): npm run test:shopdocs
+import {shopVerification,presentShopDocs,shopVerificationBrief} from "../src/utils/shopDocs.js";
+let failed=0;
+const eq=(n,g,w)=>{const ok=JSON.stringify(g)===JSON.stringify(w);if(!ok)failed++;console.log(ok?"PASS":"FAIL",n,ok?"":`got ${JSON.stringify(g)} want ${JSON.stringify(w)}`);};
+const NOW=new Date("2026-06-15T10:00:00");
+const doc=(kind,status="approved",x={})=>({kind,file:kind+".jpg",mime:"image/jpeg",status,...x});
+const REQ=["shop_license","fssai","owner_id","shop_photo"];
+const full=(status="approved")=>REQ.map(k=>doc(k,status,k==="fssai"?{expiresOn:new Date("2030-01-01")}:{}));
+const v=docs=>({role:"vendor",shopDocs:docs});
+eq("nothing uploaded: incomplete",shopVerification(v([]),NOW).status,"incomplete");
+eq("3 of 4: incomplete",shopVerification(v(full().slice(0,3)),NOW).status,"incomplete");
+eq("all waiting: pending",shopVerification(v(full("pending")),NOW).status,"pending");
+eq("all approved: approved",shopVerification(v(full()),NOW).status,"approved");
+const rej=full();rej[0]=doc("shop_license","rejected",{note:"blurry"});
+eq("one rejected: rejected",shopVerification(v(rej),NOW).status,"rejected");
+eq("progress counts approved required docs",shopVerification(v(rej),NOW).approved,3);
+const exp=full();exp[1]=doc("fssai","approved",{expiresOn:new Date("2026-06-14")});
+eq("expired FSSAI: expired",shopVerification(v(exp),NOW).status,"expired");
+eq("GST is optional: not needed for approved",shopVerification(v(full()),NOW).status,"approved");
+eq("an uploaded optional GST waiting for review: pending",shopVerification(v([...full(),doc("gst","pending")]),NOW).status,"pending");
+eq("a rejected optional GST counts",shopVerification(v([...full(),doc("gst","rejected",{note:"x"})]),NOW).status,"rejected");
+const p=presentShopDocs(v(full().slice(0,2)),NOW);
+eq("present lists 5 types",p.documents.length,5);
+eq("present never exposes the stored file name",p.documents.some(d=>"file" in d),false);
+eq("brief only for vendors",[shopVerificationBrief({role:"customer"}),shopVerificationBrief(v(full()),NOW).verified],[undefined,true]);
+console.log(failed?`\n${failed} FAILED`:"\nAll shop document checks passed");process.exit(failed?1:0);

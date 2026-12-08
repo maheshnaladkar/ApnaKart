@@ -1,0 +1,22 @@
+{
+  "name": "apnakart",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ApnaKart: neighbourhood grocery marketplace (customers, shops, delivery partners, admin)",
+  "scripts": {
+    "install:all": "npm ci --prefix backend && npm ci --prefix frontend",
+    "build": "npm run install:all && npm run build --prefix frontend",
+    "start": "npm start --prefix backend",
+    "test": "npm test --prefix backend",
+    "create-admin": "npm run create-admin --prefix backend",
+    "test:backend": "npm test --prefix backend && npm run test:batches --prefix backend",
+    "test:frontend": "npm run test:checkout --prefix frontend && npm run test:voice --prefix frontend && npm run test:issues --prefix frontend && npm run test:helpbot --prefix frontend && npm run test:commission --prefix frontend && npm run test:fraud --prefix frontend",
+    "check": "node tools/check-syntax.mjs backend && npm run test:backend && npm run test:frontend && npm run build --prefix frontend",
+    "doctor": "node tools/doctor.mjs",
+    "health": "node tools/healthcheck.mjs http://localhost:5000/api/health",
+    "release-notes": "node tools/release-notes.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

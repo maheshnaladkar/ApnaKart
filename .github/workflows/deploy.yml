@@ -1,0 +1,37 @@
+# Deploys to Render after CI passes on main. One-time setup:
+#   Repo -> Settings -> Secrets and variables -> Actions
+#     Secret   RENDER_DEPLOY_HOOK_URL  (Render service -> Settings -> Deploy Hook)
+#     Variable APP_URL                 (e.g. https://apnakart.onrender.com)
+# Without the secret the job is skipped, so it is safe to leave in place.
+name: Deploy
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main, master]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    env:
+      HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+      APP_URL: ${{ vars.APP_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Trigger Render deploy
+        if: ${{ env.HOOK != '' }}
+        run: curl -fsS -X POST "$HOOK"
+      - name: Wait for the new version to be healthy
+        if: ${{ env.HOOK != '' && env.APP_URL != '' }}
+        run: node tools/healthcheck.mjs "$APP_URL/api/health" --retries 40 --delay 15 --require-db
+      - name: Skipped
+        if: ${{ env.HOOK == '' }}
+        run: echo "RENDER_DEPLOY_HOOK_URL is not set, nothing deployed."

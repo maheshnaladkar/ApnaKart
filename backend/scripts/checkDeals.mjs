@@ -1,0 +1,26 @@
+import {flashLive,flashSoon,effectivePrice,withDeal,dayKey,dayEnd} from "../src/utils/deals.js";
+const now=new Date("2026-11-29T20:00:00Z"); // 01:30 IST on 30 Nov
+const h=n=>new Date(now.getTime()+n*3600e3);
+const base={price:100,mrp:120,flashPrice:80};
+let failed=0;
+const t=(name,got,want)=>{const ok=got===want;if(!ok)failed++;console.log(ok?"PASS":"FAIL",name,got,want);};
+t("live",flashLive({...base,flashStart:h(-1),flashEnd:h(2)},now),true);
+t("no start = live",flashLive({...base,flashStart:null,flashEnd:h(2)},now),true);
+t("ended",flashLive({...base,flashStart:h(-3),flashEnd:h(-1)},now),false);
+t("scheduled not live",flashLive({...base,flashStart:h(1),flashEnd:h(3)},now),false);
+t("scheduled soon",flashSoon({...base,flashStart:h(1),flashEnd:h(3)},now),true);
+t("flash>=price ignored",flashLive({price:100,flashPrice:100,flashEnd:h(2)},now),false);
+t("no flash",flashLive({price:100,flashPrice:0},now),false);
+t("effective live",effectivePrice({...base,flashStart:null,flashEnd:h(2)},now),80);
+t("effective ended",effectivePrice({...base,flashEnd:h(-2)},now),100);
+const d=withDeal({...base,_id:"x",flashEnd:h(2),pinRank:2,dealDay:"2026-11-30",dealRank:1},now);
+t("dto price",d.price,80); t("dto mrp (max of mrp/regular)",d.mrp,120); t("dto regular",d.regularPrice,100);
+t("dto featured",d.featured,true); t("dto dotd IST day",d.dealOfDay,true); t("dto no leak",d.flashPrice,undefined);
+const lowMrp=withDeal({price:100,mrp:0,flashPrice:70,flashEnd:h(2)},now);
+t("mrp falls back to regular",lowMrp.mrp,100);
+const raw=withDeal({...base,flashEnd:h(2)},now,{raw:true});
+t("raw keeps regular price",raw.price,100); t("raw flash info",raw.flash.price,80);
+t("dayKey IST",dayKey(now),"2026-11-30");
+t("dayEnd = next IST midnight",dayEnd(now).toISOString(),"2026-11-30T18:30:00.000Z");
+t("dotd stale day off",withDeal({price:1,dealDay:"2026-11-29"},now).dealOfDay,false);
+if(failed){console.error(failed+" check(s) failed");process.exit(1);}console.log("All price-rule checks passed");

@@ -1,0 +1,59 @@
+{
+  "name": "apnakart-backend",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "nodemon server.js",
+    "start": "node server.js",
+    "create-admin": "node scripts/createAdmin.js",
+    "test:deals": "node scripts/checkDeals.mjs",
+    "test:loyalty": "node scripts/checkLoyalty.mjs",
+    "test:partner": "node scripts/checkPartnerDocs.mjs",
+    "test:shopdocs": "node scripts/checkShopDocs.mjs",
+    "test:earnings": "node scripts/checkPartnerEarnings.mjs",
+    "test:tracking": "node scripts/checkTracking.mjs",
+    "test:availability": "node scripts/checkAvailability.mjs",
+    "test:pickup": "node scripts/checkPickup.mjs",
+    "test:names": "node scripts/checkProductNames.mjs",
+    "backfill:names": "node scripts/backfillProductNames.js",
+    "test:receipt": "node scripts/checkReceipt.mjs",
+    "test:ratelimit": "node scripts/checkRateLimit.mjs",
+    "test": "npm run test:deals && npm run test:loyalty && npm run test:partner && npm run test:shopdocs && npm run test:earnings && npm run test:tracking && npm run test:availability && npm run test:pickup && npm run test:names && npm run test:receipt && npm run test:ratelimit && npm run test:compare && npm run test:slots && npm run test:freshness && npm run test:subcategories && npm run test:security && npm run test:search && npm run test:area && npm run test:returns && npm run test:chat && npm run test:batching && npm run test:routing && npm run test:prep && npm run test:profit && npm run test:pricealerts && npm run test:issues && npm run test:issueroutes && npm run test:commission && npm run test:fraud",
+    "test:pricealerts": "node scripts/checkPriceAlerts.mjs",
+    "test:issues": "node scripts/checkIssues.mjs",
+    "test:issueroutes": "node scripts/checkIssueRoutes.mjs",
+    "test:security": "node scripts/checkSecurity.mjs",
+    "test:search": "node scripts/checkSearchTerms.mjs",
+    "test:area": "node scripts/checkArea.mjs",
+    "test:slots": "node scripts/checkSlots.mjs",
+    "test:compare": "node scripts/checkCompare.mjs",
+    "test:freshness": "node scripts/checkFreshness.mjs",
+    "test:subcategories": "node scripts/checkSubcategories.mjs",
+    "test:returns": "node scripts/checkReturns.mjs",
+    "test:batches": "node scripts/checkBatches.mjs",
+    "test:chat": "node scripts/checkChat.mjs",
+    "test:batching": "node scripts/checkBatching.mjs",
+    "test:routing": "node scripts/checkRouting.mjs",
+    "test:prep": "node scripts/checkPrep.mjs",
+    "test:profit": "node scripts/checkProfit.mjs",
+    "test:commission": "node scripts/checkCommission.mjs",
+    "test:fraud": "node scripts/checkFraud.mjs"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "exceljs": "^4.4.0",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.5.1",
+    "multer": "^1.4.5-lts.1",
+    "nodemailer": "^6.9.14"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.4"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

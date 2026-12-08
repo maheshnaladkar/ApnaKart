@@ -1,0 +1,12 @@
+{
+  "appId": "in.apnakart.app",
+  "appName": "ApnaKart",
+  "webDir": "../frontend/dist",
+  "backgroundColor": "#f5f8f4",
+  "android": { "allowMixedContent": false },
+  "server": { "androidScheme": "https", "cleartext": false },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 800, "backgroundColor": "#188b4c", "showSpinner": false },
+    "StatusBar": { "style": "DARK", "backgroundColor": "#188b4c" }
+  }
+}
